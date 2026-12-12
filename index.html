@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="RASAD AI — تحلیل مستقل XAUUSDT با تایم‌فریم‌های ۳۰ و ۱۵ دقیقه">
+<link rel="manifest" href="manifest.webmanifest">
+<title>RASAD AI | Gold Signal Engine</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#26364d;--muted:#91a2ba;--text:#edf3fb;--green:#22c55e;--red:#ef4444;--yellow:#facc15;--blue:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#0e1728);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:auto;padding:14px 14px 32px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px}
+.brand{font-weight:850;font-size:21px;letter-spacing:1.2px}.sub{color:var(--muted);font-size:11px;margin-top:3px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:11px}
+.card{background:rgba(17,28,46,.94);border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0;box-shadow:0 10px 30px #0002}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.label{font-size:11px;color:var(--muted)}.price{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}
+.status{font-size:12px;border-radius:999px;padding:6px 10px;background:#243247;color:#cbd5e1}
+.status.long{background:#123d2a;color:#86efac}.status.short{background:#451d25;color:#fca5a5}.status.wait{background:#273449;color:#cbd5e1}
+.signal{font-size:29px;font-weight:900;letter-spacing:.5px;margin:7px 0}
+.signal.long{color:var(--green)}.signal.short{color:var(--red)}.signal.wait{color:#cbd5e1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metric{background:var(--panel2);border-radius:12px;padding:10px;min-width:0}.metric b{display:block;font-size:14px;overflow-wrap:anywhere}.metric span{font-size:10px;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.level{padding:10px;border-radius:12px;background:var(--panel2);min-width:0}.level .name{font-size:11px;color:var(--muted)}.level strong{display:block;font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums}.l-entry{border-bottom:2px solid var(--green)}.l-stop{border-bottom:2px solid var(--red)}.l-tp{border-bottom:2px solid var(--yellow)}
+canvas{width:100%;height:280px;display:block;background:#0b1423;border-radius:12px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted)}.small{font-size:11px;line-height:1.65}
+button{border:1px solid var(--line);background:#1b2a40;color:var(--text);padding:10px 12px;border-radius:11px;font-weight:650}
+button:active{transform:scale(.98)}button.primary{background:#1d4ed8;border-color:#1d4ed8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px}.green{background:var(--green)}.red{background:var(--red)}.yellow{background:var(--yellow)}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+#log{max-height:150px;overflow:auto;font-size:11px;color:var(--muted);line-height:1.8}
+footer{color:var(--muted);font-size:10px;text-align:center;padding:16px 5px}
+@media(max-width:390px){.grid{grid-template-columns:repeat(2,1fr)}.price{font-size:26px}.signal{font-size:25px}.levels strong{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><div class="brand">RASAD AI</div><div class="sub">SMART GOLD SIGNAL ENGINE · نسخه آزمایشی ۰.۱</div></div>
+ <div class="pill" id="connection">در حال اتصال…</div>
+</header>
+
+<section class="card">
+ <div class="topline"><div><div class="label">BINANCE USDⓈ-M FUTURES · XAUUSDT</div><div class="price" id="price">---</div></div><div class="status wait" id="marketState">WAIT</div></div>
+ <div class="row small"><span class="muted">آخرین به‌روزرسانی</span><span id="updated">---</span></div>
+ <div class="grid">
+  <div class="metric"><span>روند ۳۰ دقیقه</span><b id="trend30">در انتظار داده</b></div>
+  <div class="metric"><span>وضعیت ۱۵ دقیقه</span><b id="state15">در انتظار داده</b></div>
+  <div class="metric"><span>قدرت شرایط</span><b id="score">---</b></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="topline"><b>سیگنال فعلی</b><span class="label">فقط کندل بسته‌شده برای ورود</span></div>
+ <div class="signal wait" id="signal">WAIT</div>
+ <div class="small muted" id="reason">در حال دریافت داده‌های بازار…</div>
+ <hr>
+ <div class="levels">
+  <div class="level l-entry"><div class="name"><i class="dot green"></i>L · ورود</div><strong id="entry">---</strong></div>
+  <div class="level l-stop"><div class="name"><i class="dot red"></i>S · حد ضرر</div><strong id="stop">---</strong></div>
+  <div class="level l-tp"><div class="name"><i class="dot yellow"></i>TP · هدف</div><strong id="target">---</strong></div>
+ </div>
+ <div class="small muted" id="riskNote" style="margin-top:9px">سطوح فقط پس از سیگنال تأییدشده محاسبه می‌شوند.</div>
+</section>
+
+<section class="card">
+ <div class="topline"><b>نمودار ۱۵ دقیقه</b><span class="label">آخرین ۷۰ کندل</span></div>
+ <canvas id="chart" width="700" height="330" aria-label="نمودار کندل‌های XAUUSDT"></canvas>
+ <div class="small muted">سه نشانه کوتاه روی نمودار: سبز L، سرخ S، زرد TP. این نمودار ابزار کمکی است؛ مبنای اصلی تصمیم، داده و ساختار بازار است.</div>
+</section>
+
+<section class="card">
+ <div class="topline"><b>کنترل‌ها</b><span class="label">هیچ معامله‌ای خودکار اجرا نمی‌شود</span></div>
+ <div class="actions">
+  <button class="primary" id="refresh">تازه‌سازی داده</button>
+  <button id="notify">فعال‌سازی اعلان</button>
+  <button id="reset">پاک‌کردن آخرین سیگنال</button>
+ </div>
+ <hr>
+ <div class="row small"><span class="muted">پیش‌هشدار</span><b id="early">فعلاً موردی نیست</b></div>
+ <div class="small muted" id="earlyNote">پیش‌هشدار ممکن است با تغییر قیمت لغو شود؛ سیگنال ورود نیست.</div>
+</section>
+
+<section class="card">
+ <b>گزارش اتصال و سیگنال‌ها</b>
+ <div id="log"></div>
+</section>
+<footer>
+این ابزار پژوهشی و آزمایشی است، تضمین سود یا دقت ندارد. داده عمومی Binance است؛ قیمت قرارداد ممکن است با XAU/USD بروکرها تفاوت داشته باشد. قبل از استفاده واقعی، بک‌تست و حساب آزمایشی لازم است.
+</footer>
+</div>
+<script>
+(() => {
+"use strict";
+const SYMBOL="xauusdt", REST="https://fapi.binance.com/fapi/v1/klines";
+const WS="wss://fstream.binance.com/market/ws/";
+const $=id=>document.getElementById(id);
+let candles15=[], candles30=[], socket15=null, socket30=null, lastSignal=null, lastClosedTime=0, notifyEnabled=false, reconnectTimer=null;
+const fmt=n=>Number.isFinite(n)?n.toFixed(2):"---";
+function log(s){const el=$("log"),d=new Date().toLocaleTimeString("fa-IR");el.innerHTML=`<div>${d} · ${s}</div>`+el.innerHTML}
+function setConnection(s,ok=false){$("connection").textContent=s;$("connection").style.color=ok?"#86efac":"#fbbf24"}
+function parseK(k){return {t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],closeTime:+k[6],closed:+k[6]<Date.now()}}
+async function load(tf){const u=`${REST}?symbol=XAUUSDT&interval=${tf}&limit=240`;const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error(`Binance REST ${r.status} (${tf})`);return (await r.json()).map(parseK)}
+function ema(a,p){let out=Array(a.length).fill(null),k=2/(p+1),prev=null;for(let i=0;i<a.length;i++){if(!Number.isFinite(a[i]))continue;prev=prev===null?a[i]:a[i]*k+prev*(1-k);out[i]=prev}return out}
+function rsi(a,p=14){let out=Array(a.length).fill(null);if(a.length<=p)return out;let g=0,l=0;for(let i=1;i<=p;i++){let d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}g/=p;l/=p;out[p]=l===0?100:100-100/(1+g/l);for(let i=p+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;out[i]=l===0?100:100-100/(1+g/l)}return out}
+function atr(cs,p=14){let tr=cs.map((x,i)=>i===0?x.h-x.l:Math.max(x.h-x.l,Math.abs(x.h-cs[i-1].c),Math.abs(x.l-cs[i-1].c)));let out=Array(cs.length).fill(null);if(cs.length<=p)return out;let v=tr.slice(1,p+1).reduce((a,b)=>a+b,0)/p;out[p]=v;for(let i=p+1;i<cs.length;i++){v=(v*(p-1)+tr[i])/p;out[i]=v}return out}
+function highest(a,start,end){let v=-Infinity;for(let i=start;i<=end;i++)v=Math.max(v,a[i]);return v}
+function lowest(a,start,end){let v=Infinity;for(let i=start;i<=end;i++)v=Math.min(v,a[i]);return v}
+function analyze(){
+ const c=candles15.filter(x=>x.closed), h=candles30.filter(x=>x.closed);
+ if(c.length<60||h.length<60)return;
+ const i=c.length-1,cl=c.map(x=>x.c), e9=ema(cl,9),e21=ema(cl,21),rr=rsi(cl),aa=atr(c),m12=ema(cl,12),m26=ema(cl,26),ml=cl.map((_,j)=>m12[j]-m26[j]),ms=ema(ml,9),hist=ml.map((v,j)=>v-ms[j]),volAvg=ema(c.map(x=>x.v),20);
+ const hc=h.map(x=>x.c),h9=ema(hc,9),h21=ema(hc,21),hr=rsi(hc),hi=h.length-1;
+ const trendBull=hc[hi]>h21[hi]&&h9[hi]>=h9[hi-1]&&hr[hi]>=48;
+ const trendBear=hc[hi]<h21[hi]&&h9[hi]<=h9[hi-1]&&hr[hi]<=52;
+ const trend=trendBull?"صعودی":trendBear?"نزولی":"خنثی";
+ $("trend30").textContent=trend;
+ const recentLow=lowest(c.map(x=>x.l),i-9,i-1),recentHigh=highest(c.map(x=>x.h),i-9,i-1);
+ const sweptLow=c[i].l<recentLow&&c[i].c>recentLow;
+ const sweptHigh=c[i].h>recentHigh&&c[i].c<recentHigh;
+ const bullMss=c[i].c>highest(c.map(x=>x.h),i-3,i-1)&&c[i].c>c[i].o;
+ const bearMss=c[i].c<lowest(c.map(x=>x.l),i-3,i-1)&&c[i].c<c[i].o;
+ const bullMom=rr[i]>rr[i-1]&&rr[i]>46&&hist[i]>hist[i-1]&&e9[i]>e9[i-1];
+ const bearMom=rr[i]<rr[i-1]&&rr[i]<54&&hist[i]<hist[i-1]&&e9[i]<e9[i-1];
+ const volOK=c[i].v>=volAvg[i]*.75;
+ const prevSweepLow=[0,1,2].some(n=>i-n>=1&&c[i-n].l<lowest(c.map(x=>x.l),i-n-9,i-n-1)&&c[i-n].c>lowest(c.map(x=>x.l),i-n-9,i-n-1));
+ const prevSweepHigh=[0,1,2].some(n=>i-n>=1&&c[i-n].h>highest(c.map(x=>x.h),i-n-9,i-n-1)&&c[i-n].c<highest(c.map(x=>x.h),i-n-9,i-n-1));
+ let longScore=(prevSweepLow?20:0)+(bullMss?25:0)+(bullMom?20:0)+(volOK?10:0)+(trendBull?15:trend==="خنثی"?7:0)+(c[i].c>e9[i]?10:0);
+ let shortScore=(prevSweepHigh?20:0)+(bearMss?25:0)+(bearMom?20:0)+(volOK?10:0)+(trendBear?15:trend==="خنثی"?7:0)+(c[i].c<e9[i]?10:0);
+ $("score").textContent=`L ${longScore}/100 · S ${shortScore}/100`;
+ const earlyLong=(sweptLow||prevSweepLow)&&bullMom&&!bearMss&&(!trendBear||rr[i]>rr[i-1]+1);
+ const earlyShort=(sweptHigh||prevSweepHigh)&&bearMom&&!bullMss&&(!trendBull||rr[i]<rr[i-1]-1);
+ $("early").textContent=earlyLong?"احتمال برگشت صعودی":earlyShort?"احتمال برگشت نزولی":"فعلاً موردی نیست";
+ $("early").style.color=earlyLong?"#86efac":earlyShort?"#fca5a5":"#91a2ba";
+ $("state15").textContent=earlyLong?"پیش‌هشدار صعود":earlyShort?"پیش‌هشدار نزول":bullMss?"شکست صعودی":bearMss?"شکست نزولی":"انتظار";
+ $("earlyNote").textContent=earlyLong||earlyShort?"این فقط پیش‌هشدار است؛ تا تأیید ساختار، ورود محسوب نمی‌شود.":"برای جلوگیری از سیگنال تعقیب قیمت، هنوز شرط برگشت کافی نیست.";
+ const longOK=longScore>=70&&bullMss&&bullMom&&(trendBull||trend==="خنثی"||earlyLong);
+ const shortOK=shortScore>=70&&bearMss&&bearMom&&(trendBear||trend==="خنثی"||earlyShort);
+ $("marketState").textContent=longOK?"LONG":shortOK?"SHORT":"WAIT";
+ $("marketState").className="status "+(longOK?"long":shortOK?"short":"wait");
+ if(c[i].t!==lastClosedTime){
+  lastClosedTime=c[i].t;
+  if(longOK||shortOK){
+   const side=longOK?"LONG":"SHORT",entry=c[i].c,a=aa[i]||Math.abs(c[i].c-c[i-1].c);
+   const swing=side==="LONG"?lowest(c.map(x=>x.l),i-4,i):highest(c.map(x=>x.h),i-4,i);
+   const stop=side==="LONG"?Math.min(swing,entry-a*.85):Math.max(swing,entry+a*.85);
+   const risk=Math.abs(entry-stop),tp=side==="LONG"?entry+risk*1.8:entry-risk*1.8;
+   if(risk>0&&(!lastSignal||lastSignal.time!==c[i].t)){
+    lastSignal={side,entry,stop,tp,time:c[i].t,score:side==="LONG"?longScore:shortScore};
+    showSignal(lastSignal);notify(side,entry);log(`${side} تأیید شد · قیمت ورود ${fmt(entry)} · امتیاز ${lastSignal.score}`);
+   }
+  }
+ }
+ $("reason").textContent=longOK?"تغییر ساختار و مومنتوم صعودی با فیلتر روند بررسی و تأیید شد.":shortOK?"تغییر ساختار و مومنتوم نزولی با فیلتر روند بررسی و تأیید شد.":"شرایط ورود کامل نیست؛ از تعقیب حرکت‌های دیرهنگام خودداری می‌شود.";
+ draw();
+}
+function showSignal(s){$("signal").textContent=s.side;$("signal").className="signal "+(s.side==="LONG"?"long":"short");$("entry").textContent=fmt(s.entry);$("stop").textContent=fmt(s.stop);$("target").textContent=fmt(s.tp);$("riskNote").textContent=`سیگنال روی کندل بسته‌شده · امتیاز شرایط ${s.score}/100 · نسبت هدف به ریسک 1:1.8`}
+function notify(side,entry){if(notifyEnabled&&"Notification"in window&&Notification.permission==="granted"){new Notification(`RASAD AI · ${side}`,{body:`XAUUSDT · ورود ${fmt(entry)} · فقط هشدار، بدون معامله خودکار`})}}
+function draw(){
+ const cv=$("chart"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.fillStyle="#0b1423";ctx.fillRect(0,0,W,H);
+ const arr=candles15.filter(x=>x.closed).slice(-70);if(arr.length<3)return;
+ let min=Math.min(...arr.map(x=>x.l)),max=Math.max(...arr.map(x=>x.h));if(lastSignal){min=Math.min(min,lastSignal.stop,lastSignal.tp);max=Math.max(max,lastSignal.stop,lastSignal.tp)}
+ const pad={l:12,r:76,t:14,b:18},cw=W-pad.l-pad.r,ch=H-pad.t-pad.b,span=max-min||1;
+ const y=p=>pad.t+(max-p)/span*ch,step=cw/arr.length,body=Math.max(3,step*.55);
+ ctx.strokeStyle="#203047";ctx.lineWidth=1;for(let j=0;j<5;j++){let yy=pad.t+j*ch/4;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke()}
+ arr.forEach((c,i)=>{let x=pad.l+i*step+step/2,up=c.c>=c.o;ctx.strokeStyle=up?"#22c55e":"#ef4444";ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y(c.h));ctx.lineTo(x,y(c.l));ctx.stroke();let top=y(Math.max(c.o,c.c)),bot=y(Math.min(c.o,c.c));ctx.fillRect(x-body/2,top,body,Math.max(2,bot-top))});
+ if(lastSignal){const lines=[["entry","#22c55e","L"],["stop","#ef4444","S"],["tp","#facc15","TP"]];lines.forEach(([key,color,label])=>{let v=lastSignal[key],yy=y(v);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W-pad.r-58,yy);ctx.lineTo(W-pad.r-8,yy);ctx.stroke();ctx.fillStyle=color;ctx.font="bold 12px sans-serif";ctx.textAlign="right";ctx.fillText(`${label} ${fmt(v)}`,W-pad.r-4,yy-6)})}
+ ctx.fillStyle="#91a2ba";ctx.font="11px sans-serif";ctx.textAlign="left";ctx.fillText("XAUUSDT · 15m",pad.l,pad.t+10);
+}
+async function refresh(){try{setConnection("دریافت داده…");const [a,b]=await Promise.all([load("15m"),load("30m")]);candles15=a;candles30=b;const last=a[a.length-1];$("price").textContent=fmt(last.c);$("updated").textContent=new Date().toLocaleTimeString("fa-IR");analyze();setConnection("REST متصل",true);log("تاریخچه کندل‌ها دریافت شد")}catch(e){setConnection("خطای دریافت داده");log("خطا: "+e.message);$("reason").textContent="دریافت داده از Binance ناموفق بود. اتصال اینترنت یا دسترسی نماد را بررسی کن."}}
+function connect(tf){const ws=new WebSocket(WS+`${SYMBOL}@kline_${tf}`);ws.onopen=()=>{setConnection("جریان زنده متصل",true);log(`جریان ${tf} متصل شد`)};ws.onmessage=e=>{const m=JSON.parse(e.data),k=m.k;if(!k)return;const item={t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v,closeTime:+k.T,closed:k.x};const arr=tf==="15m"?candles15:candles30,idx=arr.findIndex(x=>x.t===item.t);if(idx>=0)arr[idx]=item;else arr.push(item);if(arr.length>260)arr.shift();if(tf==="15m"){$("price").textContent=fmt(item.c);$("updated").textContent=new Date().toLocaleTimeString("fa-IR");if(item.closed)analyze();else draw()}else if(item.closed)analyze()};ws.onerror=()=>log(`خطای WebSocket ${tf}`);ws.onclose=()=>{log(`جریان ${tf} قطع شد؛ تلاش مجدد`);setTimeout(()=>connect(tf),5000)};if(tf==="15m")socket15=ws;else socket30=ws}
+$("refresh").onclick=refresh;
+$("reset").onclick=()=>{lastSignal=null;$("signal").textContent="WAIT";$("signal").className="signal wait";$("entry").textContent=$("stop").textContent=$("target").textContent="---";$("riskNote").textContent="سیگنال قبلی پاک شد.";draw();log("آخرین سیگنال از صفحه پاک شد")};
+$("notify").onclick=async()=>{if(!("Notification"in window)){alert("این مرورگر اعلان را پشتیبانی نمی‌کند.");return}let p=await Notification.requestPermission();notifyEnabled=p==="granted";$("notify").textContent=notifyEnabled?"اعلان فعال است":"فعال‌سازی اعلان";log(notifyEnabled?"اعلان‌های زمان باز بودن برنامه فعال شد":"اجازه اعلان داده نشد")};
+(async()=>{if("serviceWorker"in navigator&&location.protocol.startsWith("http")){try{await navigator.serviceWorker.register("./sw.js")}catch(e){log("Service Worker: "+e.message)}}await refresh();connect("15m");connect("30m")})();
+})();
+</script>
+</body></html>
